@@ -1,5 +1,4 @@
 // src/pages/Game.jsx
-
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
@@ -7,79 +6,99 @@ import Papa from 'papaparse';
 import styles from './Game.module.css';
 import FinalSummary from '../components/FinalSummary';
 import CardBox from '../components/CardBox';
-
+import { savePhase1RoundByName, saveListByName, saveRanking } from "../services/dataCapture";
 
 export default function Game() {
-  const navigate = useNavigate();
-  // read the deck URL passed from Home (or fall back to default)
-  const { state } = useLocation();
-  const csvUrl     = state?.csvUrl || '/data/cards.csv';
-  // 1) Dynamic rounds loaded from CSV
+  const navigate  = useNavigate();
+  const location  = useLocation();                 // safe to refresh /game
+  const sessionId = location?.state?.sessionId;    // undefined if no consent
+  const csvUrl    = location?.state?.csvUrl ?? '/data/cards.csv';
+  const deckName  = location?.state?.deckName ?? "";        
+  const deckId    = (deckName || "") 
+    .toLowerCase().replace(/\s+/g,"").replace(/[^a-z0-9_-]/g,"");
+
+  // 1) rounds + derived count (make sure this is defined BEFORE anyone uses it)
   const [rounds, setRounds] = useState([]);
-  const totalInitial = rounds.length;
+  const totalInitial = Array.isArray(rounds) ? rounds.length : 0;
 
   // 2) Columns for drag-and-drop
   const [columns, setColumns] = useState({
     doNotPass: [],
     central: [],
     pass: [],
-    policyDeck: [],   // holds your 3 policies
-    rank1:    [],   // droppable target for Rank 1
-    rank2:    [],   // droppable target for Rank 2
-    rank3:    []    // droppable target for Rank 3
+    policyDeck: [],   
+    rank1:    [],
+    rank2:    [],
+    rank3:    []
   });
 
   // 3) Phase and all result buckets
-  const [phase, setPhase]             = useState(0);
-  const [passedCards, setPassedCards] = useState([]);
+  const [phase, setPhase]                 = useState(0);
+  const [passedCards, setPassedCards]     = useState([]);
   const [rejectedCards, setRejectedCards] = useState([]);
-  const [topThree, setTopThree]       = useState([]);
-  const [bottomThree, setBottomThree] = useState([]);
-  const [policyOne, setPolicyOne]     = useState([]);
-  const [policyTwo, setPolicyTwo]     = useState([]);
+  const [topThree, setTopThree]           = useState([]);
+  const [bottomThree, setBottomThree]     = useState([]);
+  const [policyOne, setPolicyOne]         = useState([]);
+  const [policyTwo, setPolicyTwo]         = useState([]);
 
-  // holds 1|2|3 or null for each container
-const [rankPhaseRanks, setRankPhaseRanks] = useState({
-  policyOne: null,
-  policyTwo: null,
-  noPolicy:  null,
-});
+  // 4) Rank selections (1|2|3 or null)
+  const [rankPhaseRanks, setRankPhaseRanks] = useState({
+    policyOne: null,
+    policyTwo: null,
+    noPolicy:  null,
+  });
 
+  // Load deck CSV -> rounds, and seed the first central column
   useEffect(() => {
   fetch(csvUrl)
     .then(res => res.text())
     .then(csv => {
-      // parse CSV into rows
       const { data } = Papa.parse(csv, { header: true });
-      console.log('parsed CSV rows:', data);
 
-      // group rows by round number
+      // helper to make a safe fallback name if CSV has no "name" column
+      const slug = (s) =>
+        String(s || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_+|_+$/g, "")
+          .slice(0, 40);
+
       const grouped = {};
-      data.forEach(row => {
+
+      data.forEach((row) => {
+        // skip empty/malformed rows
+        if (!row || !row.round || !row.text) return;
+
         const roundNum = parseInt(row.round, 10);
+        if (Number.isNaN(roundNum)) return;
+
         const idx = roundNum - 1;
         if (!grouped[idx]) grouped[idx] = [];
+
+        const cardName = (row.name && String(row.name).trim()) || slug(row.text);
+
         grouped[idx].push({
-          id:   `r${roundNum}-card${grouped[idx].length + 1}`,
+          id:   `r${roundNum}-card${grouped[idx].length + 1}`, // DnD key
+          name: cardName,                                      // used for saving
           text: row.text,
           icon: row.icon
         });
       });
 
-      // build an array of rounds
-      const roundList = Object.values(grouped);
-      console.log('roundList:', roundList);
-
-      // update state
+      // build rounds and seed columns
+      const roundList = Object.values(grouped).map(arr => arr.filter(Boolean));
       setRounds(roundList);
       setColumns({
         doNotPass: [],
         central: roundList[0] || [],
-        pass: [],
-      
+        pass: []
       });
     })
-    .catch(err => console.error(`Failed to load ${csvUrl}:`, err));
+    .catch((err) => {
+      console.error(`Failed to load ${csvUrl}:`, err);
+      setRounds([]);
+      setColumns({ doNotPass: [], central: [], pass: [] });
+    });
 }, [csvUrl]);
 
 const handleRankClick = key => {
@@ -222,91 +241,194 @@ if (phase === RANK_PHASE) {
     if (source.droppableId === 'pass' && fromPass >= 1) return;
     if (source.droppableId === 'central' && fromCentral >= 2) return;
   }
-  // don’t over‐fill any rank slot
 if (
   phase === RANK_PHASE &&
   ['rank1','rank2','rank3'].includes(destination.droppableId) &&
   columns[destination.droppableId].length >= 1
 ) return;
 
-  // Perform the move
-  const srcList = Array.from(columns[source.droppableId]);
-  const [card] = srcList.splice(source.index, 1);
-  const dstList = Array.from(columns[destination.droppableId]);
-  dstList.splice(destination.index, 0, card);
+const srcArr = columns[source.droppableId] || [];
+const dstArr = columns[destination.droppableId] || [];
 
-  setColumns({
-    ...columns,
-    [source.droppableId]: srcList,
-    [destination.droppableId]: dstList
-  });
+// if the source index is bad, abort (prevents undefined insert)
+if (!srcArr[source.index]) return;
+
+const srcList = Array.from(srcArr);
+const [card] = srcList.splice(source.index, 1);
+if (!card) return;
+
+const dstList = Array.from(dstArr);
+dstList.splice(destination.index, 0, card);
+
+setColumns({
+  ...columns,
+  [source.droppableId]: srcList,
+  [destination.droppableId]: dstList
+});
 };
 
-  const handleNext = () => {
-    if (!isReady) return
+  const handleNext = async () => {
+  if (!isReady) return;
 
-    if (phase < totalInitial) {
-  const pickP = columns.pass[0]
-  const pickR = columns.doNotPass[0]
+  // ───────── Phase 1: per-round P / NP / M ─────────
+  if (phase < totalInitial) {
+    const pickP = columns.pass[0];
+    const pickR = columns.doNotPass[0];
 
-  // build fresh arrays before updating state
-  const newPassed   = [...passedCards, pickP]
-  const newRejected = [...rejectedCards, pickR]
+    // Save this round (only when the player consented → we have sessionId)
+    if (sessionId && deckId) {
+      try {
+        await savePhase1RoundByName({
+          deckId,
+          sessionId,
+          round: phase + 1,
+          pass: pickP,
+          notPass: pickR,
+          roundCards: rounds[phase], // the 3 cards shown in this round
+        });
+      } catch (e) {
+        console.error("savePhase1RoundByName failed:", e);
+      }
+    }
 
-  setPassedCards(newPassed)
-  setRejectedCards(newRejected)
+    // Your existing state updates
+    const newPassed   = [...passedCards, pickP];
+    const newRejected = [...rejectedCards, pickR];
+    setPassedCards(newPassed);
+    setRejectedCards(newRejected);
 
-  if (phase < totalInitial - 1) {
-    setPhase(phase + 1)
-    setColumns({
-      doNotPass: [],
-      central: rounds[phase + 1],
-      pass: []
-    })
-  } else {
-    setPhase(TOP_PHASE)
-    setColumns({
-      doNotPass: [],
-      central: newPassed,   
-      pass: []
-    })
+    if (phase < totalInitial - 1) {
+      setPhase(phase + 1);
+      setColumns({ doNotPass: [], central: rounds[phase + 1], pass: [] });
+    } else {
+      // move to Top-3 phase
+      setPhase(TOP_PHASE);
+      setColumns({ doNotPass: [], central: newPassed, pass: [] });
+    }
+    return;
   }
-  return
-} else if (phase === TOP_PHASE) {
-      setTopThree(columns.pass)
-      setPhase(BOTTOM_PHASE)
-      setColumns({ doNotPass: [], central: rejectedCards, pass: [] })
-    } else if (phase === BOTTOM_PHASE) {
-      const fb = columns.doNotPass
-      setBottomThree(fb)
-      setPhase(POLICY1_PHASE)
-      setColumns({ doNotPass: [], central: fb, pass: [...topThree] })
-    } else if (phase === POLICY1_PHASE) {
-      setPolicyOne(columns.doNotPass)
-      setPhase(POLICY2_PHASE)
-      setColumns({ doNotPass: [], central: [...bottomThree], pass: [...topThree] })
-    } else if (phase === POLICY2_PHASE) {
-  setPolicyTwo(columns.doNotPass);
 
-  // advance into the ranking phase
-  setPhase(RANK_PHASE);
-  setColumns(prev => ({
-    ...prev,
-    policyDeck: [
-      { id: 'rank-p1',   text: 'Policy 1'   },
-      { id: 'rank-p2',   text: 'Policy 2'   },
-      { id: 'rank-none', text: 'No Policy' }
-    ],
-    rank1: [],
-    rank2: [],
-    rank3: []
-  }));
+  // ───────── Phase 2a: Top-3 from passed ─────────
+  if (phase === TOP_PHASE) {
+    if (sessionId && deckId) {
+      try {
+        await saveListByName({
+          deckId,
+          sessionId,
+          field: "top3",             // stored as top_3 in the flat export doc
+          cards: columns.pass,       // must contain .name on each card
+        });
+      } catch (e) {
+        console.error("saveListByName(top3) failed:", e);
+      }
+    }
 
-} else if (phase === RANK_PHASE) {
-  // once all three ranks filled, finish
-  setPhase(DONE_PHASE);
-}
-}; 
+    setTopThree(columns.pass);
+    setPhase(BOTTOM_PHASE);
+    setColumns({ doNotPass: [], central: rejectedCards, pass: [] });
+    return;
+  }
+
+  // ───────── Phase 2b: Bottom-3 from rejected ─────────
+  if (phase === BOTTOM_PHASE) {
+    if (sessionId && deckId) {
+      try {
+        await saveListByName({
+          deckId,
+          sessionId,
+          field: "bottom3",
+          cards: columns.doNotPass,
+        });
+      } catch (e) {
+        console.error("saveListByName(bottom3) failed:", e);
+      }
+    }
+
+    const fb = columns.doNotPass;
+    setBottomThree(fb);
+    setPhase(POLICY1_PHASE);
+    setColumns({ doNotPass: [], central: fb, pass: [...topThree] });
+    return;
+  }
+
+  // ───────── Phase 3a: Policy 1 (3 cards) ─────────
+  if (phase === POLICY1_PHASE) {
+    if (sessionId && deckId) {
+      try {
+        await saveListByName({
+          deckId,
+          sessionId,
+          field: "policy1",
+          cards: columns.doNotPass,
+        });
+      } catch (e) {
+        console.error("saveListByName(policy1) failed:", e);
+      }
+    }
+
+    setPolicyOne(columns.doNotPass);
+    setPhase(POLICY2_PHASE);
+    setColumns({ doNotPass: [], central: [...bottomThree], pass: [...topThree] });
+    return;
+  }
+
+  // ───────── Phase 3b: Policy 2 (3 cards) ─────────
+  if (phase === POLICY2_PHASE) {
+    if (sessionId && deckId) {
+      try {
+        await saveListByName({
+          deckId,
+          sessionId,
+          field: "policy2",
+          cards: columns.doNotPass,
+        });
+      } catch (e) {
+        console.error("saveListByName(policy2) failed:", e);
+      }
+    }
+
+    setPolicyTwo(columns.doNotPass);
+
+    // move to ranking phase (you’re using click-to-rank)
+    setPhase(RANK_PHASE);
+    setColumns(prev => ({
+      ...prev,
+      policyDeck: [
+        { id: "rank-p1",   text: "Policy 1" },
+        { id: "rank-p2",   text: "Policy 2" },
+        { id: "rank-none", text: "No Policy" },
+      ],
+      rank1: [],
+      rank2: [],
+      rank3: [],
+    }));
+    return;
+  }
+
+  // ───────── Phase 4: Ranking (click-to-rank) ─────────
+  if (phase === RANK_PHASE) {
+    const order = Object.entries(rankPhaseRanks)
+      .sort(([, a], [, b]) => a - b)
+      .map(([k]) => k); // e.g. ["policyOne","noPolicy","policyTwo"]
+
+    const map = { policyOne: "policy_1", policyTwo: "policy_2", noPolicy: "no_policy" };
+
+    if (sessionId && deckId) {
+      try {
+        await saveRanking({
+          deckId,
+          sessionId,
+          ranking: order.map(k => map[k]),
+        });
+      } catch (e) {
+        console.error("saveRanking failed:", e);
+      }
+    }
+
+    setPhase(DONE_PHASE);
+    return;
+  }
+};
 
   const readyInitial     = phase < totalInitial     && columns.pass.length === 1    && columns.doNotPass.length === 1
   const readyTopThree    = phase === TOP_PHASE      && columns.pass.length === 3
@@ -547,7 +669,7 @@ const policyCentralCount = columns.doNotPass.filter(c =>
 {/* TOP THREE */}
 {phase === TOP_PHASE && (
   <>
-    {/* Passed Cards Pool (neutral) */}
+    {/* Passed Cards Pool  */}
     <Droppable droppableId="central">
       {prov => (
         <div
@@ -582,7 +704,7 @@ const policyCentralCount = columns.doNotPass.filter(c =>
       )}
     </Droppable>
 
-    {/* Top Three Pool (light orange tint when full) */}
+    {/* Top Three Pool */}
     <Droppable droppableId="pass">
       {prov => (
         <div
@@ -661,7 +783,7 @@ const policyCentralCount = columns.doNotPass.filter(c =>
       )}
     </Droppable>
 
-    {/* Bottom Three Pool (light orange tint when full) */}
+    {/* Bottom Three Pool */}
     <Droppable droppableId="doNotPass">
       {prov => (
         <div
@@ -706,7 +828,7 @@ const policyCentralCount = columns.doNotPass.filter(c =>
 {/* POLICY PHASES */}
 {(phase === POLICY1_PHASE || phase === POLICY2_PHASE) && (
   <>
-    {/* Top Three Pool (green on full) */}
+    {/* Top Three Pool */}
     <Droppable droppableId="pass">
       {prov => (
         <div

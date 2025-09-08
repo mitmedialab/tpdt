@@ -3,6 +3,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './DownloadPage.module.css';
 import '../App.css';
+import SiteHeader from "../components/SiteHeader";
 
 import logo from '../assets/logo.png';
 
@@ -15,12 +16,7 @@ export default function DownloadPage() {
         className={styles.downloadBackground}
         style={{ maxWidth: '1100px', margin: '0 auto', paddingInline: '16px' }}
       >
-        {/* Fixed Header */}
-        <header className="fixedHeader">
-          <button className="headerButton" onClick={() => navigate('/about')}>About</button>
-          <button className="headerButton" onClick={() => navigate('/home')}>Try the Toolkit</button>
-          <button className="headerButton" onClick={() => navigate('/download')}>Download Cards</button>
-        </header>
+        <SiteHeader />
 
         {/* Logo */}
         <div className={styles.logoContainer}>

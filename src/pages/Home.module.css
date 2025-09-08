@@ -22,18 +22,6 @@
   z-index: 1;
 }
 
-/* unified fixed header */
-.fixedHeader {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
-  padding: 0.75rem 1.5rem;
-  background: rgba(255,255,255,0.85);
-  backdrop-filter: blur(6px);
-  z-index: 1001;
-}
 .headerButton {
   background: none;
   border: none;
@@ -122,7 +110,6 @@
 }
 
 .logoContainer { 
-  margin-top: 4rem;      
   margin-bottom: 3rem;      
   text-align: center;
  }
@@ -151,18 +138,6 @@
   .siteLogo {
     width: 70%;         /* bigger logo on phones */
     margin: 2rem auto 1rem;
-  }
-}
-
-@media (max-width: 768px) {
-  .fixedHeader {
-    padding: 0.5rem 1rem;
-    justify-content: center;   /* buttons centered instead of far right */
-  }
-
-  .headerButton {
-    font-size: 1rem;
-    padding: 0.4rem 0.6rem;
   }
 }
 

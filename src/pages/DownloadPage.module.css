@@ -86,7 +86,7 @@
 
 /* Each topic box has same fixed width */
 .downloadGrid > div {
-  width: 220px;     /* desktop */
+  width: 220px;    
   text-align: center;
   box-sizing: border-box;
 }

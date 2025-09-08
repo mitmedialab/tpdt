@@ -1,3 +1,4 @@
+/* Root + Vite defaults */
 #root {
   position: relative;
   z-index: 1;
@@ -6,72 +7,76 @@
   padding: 2rem;
   text-align: center;
 }
-
 .logo {
   height: 6em;
   padding: 1.5em;
   will-change: filter;
   transition: filter 300ms;
 }
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
-}
-
-@keyframes logo-spin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-
+.logo:hover { filter: drop-shadow(0 0 2em #646cffaa); }
+.logo.react:hover { filter: drop-shadow(0 0 2em #61dafbaa); }
+@keyframes logo-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+  a:nth-of-type(2) .logo { animation: logo-spin infinite 20s linear; }
 }
+.card { padding: 2em; }
+.read-the-docs { color: #888; }
 
-.card {
-  padding: 2em;
+/* Base */
+:root {
+  --header-h: 64px;
+  --header-bg: rgba(255, 255, 255, 0.85);
+  --header-blur: 8px;
 }
-
-.read-the-docs {
-  color: #888;
-}
-
-/* Universal Background */
 body {
   margin: 0;
   padding: 0;
-  font-size: 18px; 
+  font-size: 18px;
   line-height: 1.3;
 }
-
 body::before {
   content: "";
-  position: fixed;         /* cover the viewport */
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
   background: url('/images/universal-bg.jpg') center/cover no-repeat;
-  opacity: 0.3;            /* adjust for desired faintness */
-  pointer-events: none;    /* clicks pass through */
-  z-index: -1;             /* sit beneath #root and all app content */
+  opacity: 0.3;
+  pointer-events: none;
+  z-index: -1;
 }
 
-/* unified fixed header */
+/* Fixed header */
 .fixedHeader {
   position: fixed;
   top: 0; left: 0; right: 0;
+  z-index: 1000;
   display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
-  padding: 0.75rem 1.5rem;
-  background: rgba(255,255,255,0.85);
-  backdrop-filter: blur(6px);
-  z-index: 1001;
+  align-items: center;
+  min-height: var(--header-h);
+  padding: 4px 8px;
+  background: transparent;        
+  text-align: initial;
 }
+.siteHeaderBar {
+  display: flex;
+  gap: 0.75rem;
+  margin-left: auto;              
+  padding: 6px 10px;             
+  background: var(--header-bg);   
+  border-radius: 10px;
+  border: none;                  
+  box-shadow: none;             
+}
+/* phones: center the bar */
+@media (max-width: 640px) {
+  .siteHeaderBar { margin: 0 auto; }
+}
+
+.pageWithHeader { padding-top: var(--header-h); }
+
+.fixedHeader, .fixedHeader * { text-align: initial; }
+
+/* Header buttons */
 .headerButton {
   background: none;
   border: none;
@@ -83,33 +88,27 @@ body::before {
   display: inline-block;
   transition: color 0.2s ease, transform 0.2s ease, text-shadow 0.2s ease;
 }
-
-@media (max-width: 768px) {
-  .fixedHeader {
-    padding: 0.5rem 1rem;
-    justify-content: center;   /* buttons centered instead of far right */
-  }
-
-  .headerButton {
-    font-size: 1rem;
-    padding: 0.4rem 0.6rem;
-  }
-}
-
 .headerButton:hover {
   color: #35d0ba;
   transform: scale(1.05);
   text-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
+@media (max-width: 768px) {
+  .headerButton {
+    font-size: 1rem;
+    padding: 0.4rem 0.6rem;
+  }
+}
+.headerButtonActive { outline: 2px solid rgba(255,255,255,.45); }
 
+/* Layout helpers */
+.pageWithHeader { padding-top: var(--header-h); }
+.fixedHeader, .fixedHeader * { text-align: initial; }
+
+/* Logo */
 .siteLogo {
   display: block;
   margin: 4rem auto 3rem;
-  width: clamp(280px, 40vw, 420px); 
+  width: clamp(280px, 40vw, 420px);
   height: auto;
 }
-
-
-
-
-
