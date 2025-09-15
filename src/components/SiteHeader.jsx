@@ -1,20 +1,20 @@
 // src/components/SiteHeader.jsx
-import React from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import "../App.css";
+import { Link, useLocation } from "react-router-dom";
 
 export default function SiteHeader() {
-  const navigate = useNavigate();
   const { pathname } = useLocation();
-  const is = (p) => (pathname.startsWith(p) ? " headerButtonActive" : "");
+  const active = (p) => (pathname === p ? "headerButton headerButtonActive" : "headerButton");
 
   return (
     <header className="fixedHeader">
-      <div className="siteHeaderBar">
-        <button className={"headerButton" + is("/about")} onClick={() => navigate("/about")}>About</button>
-        <button className={"headerButton" + is("/home")} onClick={() => navigate("/home")}>Try the Toolkit</button>
-        <button className={"headerButton" + is("/download")} onClick={() => navigate("/download")}>Download Cards</button>
-      </div>
+      {/* Add both classes:
+         - siteHeaderBar--blend = text blends with bg
+         - siteHeaderBar--ghost = very low visibility until hover/focus */}
+      <nav className="siteHeaderBar siteHeaderBar--blend siteHeaderBar--ghost">
+        <Link to="/home" className={active("/home")}>Try the Toolkit</Link>
+        <Link to="/about" className={active("/about")}>About</Link>
+        <Link to="/download" className={active("/download")}>Downloads</Link>
+      </nav>
     </header>
   );
 }

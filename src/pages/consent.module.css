@@ -1,0 +1,117 @@
+.pageOverlay{ position:relative; }
+.pageOverlay::before{
+  content:""; position:fixed; inset:0;
+  background:linear-gradient(to bottom, rgba(255,255,255,.95) 0%, rgba(245,245,245,0) 90%);
+  pointer-events:none; z-index:-1;
+}
+.pageOverlay { position:relative; z-index:1; }
+
+/* Layout */
+.formWrap{
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+}
+.title{ margin: 0 0 16px; font-size: 1.75rem; }
+.subtitle{ margin: 0 0 12px; font-size: 1.2rem; }
+
+/* Themed panel */
+.panel{
+  background:#fff;
+  border:4px dashed #000;
+  border-radius:8px;
+  padding:1.25rem;
+  margin-bottom:1.25rem;
+  box-shadow:0 2px 6px rgba(0,0,0,.05);
+}
+
+/* Fields */
+.field{ margin-bottom:14px; }
+.label{
+  display:block;
+  font-weight:700;
+  margin-bottom:6px;
+}
+.muted{ opacity:.7; font-weight:400; }
+
+.select, .input{
+  width:100%;
+  box-sizing:border-box;
+  background:#fff;
+  border:3px solid #000;
+  border-radius:6px;
+  padding:.6rem .8rem;
+  font: inherit;
+  outline: none;
+  transition: box-shadow .15s ease, transform .05s ease;
+}
+.select:focus, .input:focus{
+  box-shadow:0 0 0 4px #adf6ec; /* same highlight vibe */
+}
+
+/* Roles grid */
+.rolesGrid{
+  display:grid;
+  grid-template-columns: repeat(2, minmax(200px, 1fr));
+  gap:8px;
+  margin:8px 0 10px;
+}
+.checkboxRow{
+  display:flex; align-items:center; gap:8px;
+}
+
+/* Buttons  */
+.buttonsRowCenter{
+  display:flex; justify-content:center; align-items:center;
+  gap:12px; flex-wrap:wrap; margin-top:12px;
+}
+.button{
+  display:inline-block;
+  padding: .9rem 1.3rem;
+  font-family: 'Josefin Sans', sans-serif;
+  font-weight:700;
+  font-size:1rem;
+  border:3px solid #000;      /* black border */
+  border-radius:0;            /* square corners */
+  cursor:pointer;
+  text-decoration:none;
+  transition: background .2s ease, transform .1s ease, opacity .2s ease;
+}
+
+.yes{
+  background:#fff;
+  color:#000;
+}
+.yes:hover{ background:#2bb5a3; transform: translateY(-2px); }
+.no{
+  background:#fff;
+  color:#000;
+}
+.no:hover{ background:#adf6ec; transform: translateY(-2px); }
+
+.button:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+
+.button:hover{ background:#adf6ec; transform: translateY(-2px); }
+.button:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+
+.primary{
+  background:#35d0ba;
+  color:#fff;
+  border-color:#35d0ba;
+}
+.primary:hover{ background:#2bb5a3; }
+.secondary{
+  background:#ffd6b2;
+  color:#333;
+  border-color:#ffd6b2;
+}
+.secondary:hover{ background:#ffc896; }
+
+/* Mobile tweaks */
+@media (max-width: 768px){
+  .rolesGrid{ grid-template-columns: 1fr; }
+}
+
+.checkboxRow input[type="checkbox"]{
+  accent-color: #35d0ba;
+}

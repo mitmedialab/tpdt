@@ -17,7 +17,7 @@
   pointer-events: none;
   z-index:        -1;
 }
-.pageOverlay > * {
+.pageOverlay{
   position: relative;
   z-index: 1;
 }

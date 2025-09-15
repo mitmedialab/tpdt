@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import styles from './Home.module.css';
 import '../App.css';
 import SiteHeader from "../components/SiteHeader";
+import SiteLogo from "../components/SiteLogo";
 
 
 import logo from '../assets/logo.png';
@@ -33,14 +34,7 @@ export default function Home() {
     <div className={`${styles.pageOverlay} pageWithHeader`}>
       <SiteHeader />
 
-      {/* Logo at top */}
-<div className={styles.logoContainer}>
-  <img
-    src={logo}
-    alt="Technology Policy Design Toolkit"
-    className="siteLogo"
-  />
-</div>
+      <SiteLogo src={logo} alt="Technology Policy Design Toolkit" />
 
       {/* Main Content */}
       <div className={styles.homeContainer}>

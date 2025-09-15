@@ -95,7 +95,7 @@
 .downloadButton,
 .placeholderButton {
   display: block;
-  width: 100%;          /* fill the parent div */
+  width: 100%;          
   box-sizing: border-box;
   padding: 1rem 0;
   font-family: 'Josefin Sans', sans-serif;
@@ -114,7 +114,7 @@
 }
 
 
-/* Center the single PDF button (if used) */
+/* Center the single PDF button */
 .pdfContainer {
   display: flex;
   justify-content: center;

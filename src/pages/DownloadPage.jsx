@@ -4,24 +4,21 @@ import { useNavigate } from 'react-router-dom';
 import styles from './DownloadPage.module.css';
 import '../App.css';
 import SiteHeader from "../components/SiteHeader";
-
+import SiteLogo from "../components/SiteLogo";
 import logo from '../assets/logo.png';
 
 export default function DownloadPage() {
   const navigate = useNavigate();
 
   return (
-    <div className={styles.pageOverlay}>
+    <div className={`${styles.pageOverlay} pageWithHeader`}>
       <div
         className={styles.downloadBackground}
         style={{ maxWidth: '1100px', margin: '0 auto', paddingInline: '16px' }}
       >
         <SiteHeader />
 
-        {/* Logo */}
-        <div className={styles.logoContainer}>
-          <img src={logo} alt="Technology Policy Design Toolkit" className="siteLogo" />
-        </div>
+        <SiteLogo src={logo} alt="Technology Policy Design Toolkit" />
 
         {/* Intro Section with Link */}
         <div className={styles.sectionZone}>

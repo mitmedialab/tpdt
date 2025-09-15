@@ -3,7 +3,9 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './About.module.css';
 import '../App.css'; 
+
 import SiteHeader from "../components/SiteHeader";
+import SiteLogo from "../components/SiteLogo";
 
 import slide1 from '../assets/About/slide1.jpg';
 import slide2 from '../assets/About/slide2.jpg';
@@ -26,20 +28,12 @@ export default function About() {
   }, [images.length]);
 
   return (
-    <div className={styles.pageOverlay}>
-      <div className={styles.aboutPage}>
-        <SiteHeader />
-          
-        {/* Logo at top */}
-        <div className={styles.logoContainer}>
-          <img
-          src={logo}
-          alt="Technology Policy Design Toolkit"
-          className="siteLogo"
-        />
-        </div>
+    <div className={`${styles.pageOverlay} pageWithHeader`}>
+    
+     <SiteHeader />
+    <SiteLogo src={logo} alt="Technology Policy Design Toolkit" />
 
-      {/* Intro Text as one panel with two paragraphs */}
+    {/* Intro Text as one panel with two paragraphs */}
 <div className={styles.sectionZone}>
   <p>
     The Technology Policy Design Toolkit is a methodology for exploring legal policies for emerging technologies. The project began in 2021 with the Robot Policy Design Toolkit, which focused on creating technology policy for social robots. Since then, the toolkit has been adapted for other emerging AI technologies and has been implemented in 1:1 research and community workshops, from kids to older adults to technologists to policymakers.
@@ -126,9 +120,5 @@ export default function About() {
         </div>
 
       </div>
-    </div>
-    
   );
 }
-
-
