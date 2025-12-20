@@ -27,6 +27,7 @@
   --header-h: 64px;
   --header-bg: rgba(255, 255, 255, 0.85);
   --header-blur: 8px;
+  --mobile-gutter: 16px;
 }
 body {
   margin: 0;
@@ -49,6 +50,7 @@ body::before {
   --header-h:50px;
   --header-bg:rgba(255,255,255,.85);
   --header-blur:8px;
+  --mobile-gutter:16px;
 }
 
 /* Fixed site header */
@@ -72,7 +74,6 @@ body::before {
   background: var(--header-bg, rgba(255,255,255,.85));
   backdrop-filter: blur(var(--header-blur, 8px));
   border-radius: 0;          
-  margin: 0;                 
   box-shadow: none;
 }
 .headerButton{
@@ -101,5 +102,10 @@ body::before {
   .headerButton{
     font-size: 1.1rem;    
     padding: 0.4rem 0.6rem; 
+  }
+  .pageWithHeader{
+    padding-left: var(--mobile-gutter);
+    padding-right: var(--mobile-gutter);
+    box-sizing: border-box;
   }
 }

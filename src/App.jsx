@@ -5,6 +5,7 @@ import Home  from './pages/Home';
 import Consent from "./pages/Consent";
 import Game  from './pages/Game';
 import Download   from './pages/DownloadPage';
+import ComingSoon from './pages/ComingSoon';
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
       <Route path="/consent" element={<Consent />} />
       <Route path="/game"   element={<Game />} />
       <Route path="/download" element={<Download  />} />
+      <Route path="/coming-soon" element={<ComingSoon />} />
     </Routes>
   );
 }

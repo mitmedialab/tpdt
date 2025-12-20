@@ -49,7 +49,8 @@
   border: 4px dashed #000;
   border-radius: 8px;
   padding: 1.5rem;
-  margin-bottom: 2rem;
+  margin: 0 auto 1rem;
+  max-width: 100%;
   box-shadow: 0 2px 6px rgba(0,0,0,0.05);
 }
 .textBlock p {
@@ -60,7 +61,8 @@
 /* GIF Area */
 .gifZone {
   position: relative;
-  margin: 2rem 0;
+  margin: 1rem auto;
+  max-width: 100%;
 }
 .gifBox {
   width: 100%;
@@ -196,6 +198,10 @@ content: "";
   z-index: -1;           
 }
 
+.pageOverlay {
+  padding-bottom: 2.5rem;
+}
+
 .pageOverlay > * {
   position: relative;
   z-index: 1;
@@ -227,7 +233,7 @@ content: "";
 .footerCredit {
   text-align: center;
   margin-top: 2rem;
-  margin-bottom: 2rem;
+  margin-bottom: 3rem;
   font-size: 1rem;
   color: #3b3b3b;
 }
@@ -236,9 +242,14 @@ content: "";
   .aboutPage, 
   .homeContainer, 
   .sectionZone {
-    max-width: 100%;    /* take full width */
-    padding: 0.5rem;      /* smaller padding */
-    margin: 0 0 1.5rem; /* less margin */
+    max-width: 100%;
+    padding: 0.75rem;
+    margin: 0 10px 0.75rem;
+  }
+
+  .gifZone {
+    margin-left: 10px;
+    margin-right: 10px;
   }
 
   .carouselImage {

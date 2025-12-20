@@ -12,10 +12,7 @@ export default function DownloadPage() {
 
   return (
     <div className={`${styles.pageOverlay} pageWithHeader`}>
-      <div
-        className={styles.downloadBackground}
-        style={{ maxWidth: '1100px', margin: '0 auto', paddingInline: '16px' }}
-      >
+      <div className={`${styles.pageShell} ${styles.downloadBackground}`}>
         <SiteHeader />
 
         <SiteLogo src={logo} alt="Technology Policy Design Toolkit" />

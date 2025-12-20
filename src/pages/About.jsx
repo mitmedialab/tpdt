@@ -29,8 +29,8 @@ export default function About() {
 
   return (
     <div className={`${styles.pageOverlay} pageWithHeader`}>
-    
      <SiteHeader />
+    <div className={styles.aboutPage}>
     <SiteLogo src={logo} alt="Technology Policy Design Toolkit" />
 
     {/* Intro Text as one panel with two paragraphs */}
@@ -120,5 +120,6 @@ export default function About() {
         </div>
 
       </div>
+    </div>
   );
 }

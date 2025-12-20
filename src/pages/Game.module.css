@@ -13,6 +13,13 @@
   gap: 12px;
 }
 
+.gameWrap {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto 2rem;
+  box-sizing: border-box;
+}
+
 .initialZone,
 .laterZone {
   width: fit-content;  /* shrink‐to‐fit content */
@@ -159,4 +166,10 @@ body {
   box-shadow: 0 0 0 2px rgba(255,255,255,0.6);
 }
 
+@media (max-width: 768px) {
+  .gameWrap {
+    padding: 12px;
+    margin: 0 10px 1rem;
+  }
+}
 

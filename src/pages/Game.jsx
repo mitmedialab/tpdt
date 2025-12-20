@@ -547,7 +547,7 @@ const policyCentralCount = columns.doNotPass.filter(c =>
     <div className={styles.phaseIndicator}>
       Phase {displayPhase}
     </div>
-    <div style={{ padding: '20px' }}>
+    <div className={styles.gameWrap}>
       {headerElement}
       <DragDropContext onDragEnd={onDragEnd}>
         <div style={{ display: 'flex', justifyContent: 'space-around' }}>
