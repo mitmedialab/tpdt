@@ -8,7 +8,7 @@ export default function ComingSoon() {
   return (
     <div className={`${styles.pageOverlay} pageWithHeader`}>
       <SiteHeader />
-      <div className={styles.shell}>
+      <div className={styles.pageShell}>
         <SiteLogo src={logo} alt="Technology Policy Design Toolkit" />
         <div className={styles.card}>
           <h1>Coming Soon</h1>
